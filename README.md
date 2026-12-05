@@ -133,7 +133,7 @@ A aplicação Web ficará disponível em `http://localhost:5173`.
 
 | Integrante | Módulo | Requisitos | Status / Arquivos Principais |
 | --- | --- | --- | --- |
-| **Integrante 1** | Autenticação, Perfis e Banco de Dados | RF01, RF02, RF03, RF04, RNF03–RNF06 | **Implementado:** `banco/`, `backend/src/middlewares/authMiddleware.js`, `backend/src/controllers/authController.js`, `backend/src/routes/authRoutes.js`, `frontend/src/contexts/AuthContext.jsx`, `frontend/src/components/ProtectedRoute.jsx`, `LoginPage.jsx`, `RegisterPage.jsx`, `Layout.jsx` |
+| **Integrante 1 (Alzir Lima)** | Autenticação, Perfis e Banco de Dados | RF01, RF02, RF03, RF04, RNF03–RNF06 | **Implementado:** `banco/`, `backend/src/middlewares/authMiddleware.js`, `backend/src/controllers/authController.js`, `backend/src/routes/authRoutes.js`, `frontend/src/contexts/AuthContext.jsx`, `frontend/src/components/ProtectedRoute.jsx`, `LoginPage.jsx`, `RegisterPage.jsx`, `Layout.jsx` |
 | **Integrante 2** | Agendamento de Coleta (Morador) | RF05, RF06, RF07 | **Template pronto:** `backend/src/controllers/coletasController.js` (funções de morador) e `frontend/src/pages/morador/AgendarColetaPage.jsx`, `MinhasColetasPage.jsx` |
 | **Integrante 3** | Gestão de Coletas (Catador) | RF08, RF09, RF10, RF11 | **Template pronto:** `backend/src/controllers/coletasController.js` (funções de catador) e `frontend/src/pages/catador/ColetasDisponiveisPage.jsx`, `HistoricoColetasPage.jsx` |
 | **Integrante 4** | Impacto Ambiental e Gamificação | RF12, RF13, RF14 | **Template pronto:** `backend/src/controllers/impactoController.js` e `frontend/src/pages/morador/ImpactoGamificacaoPage.jsx` |
