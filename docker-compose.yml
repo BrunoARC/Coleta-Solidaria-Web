@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:17
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${DB_PORT}:5432"
+    volumes:
+      - coleta_solidaria:/var/lib/postgresql/data
+      - ./banco:/docker-entrypoint-initdb.d
+volumes:
+  coleta_solidaria:
