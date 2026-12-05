@@ -1,122 +1,75 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './contexts/AuthContext';
+import { useAuth } from './contexts/useAuth';
+import { Layout } from './components/Layout';
+import { ProtectedRoute } from './components/ProtectedRoute';
+import { PublicOnlyRoute } from './components/PublicOnlyRoute';
+import { rotaInicialPorPerfil } from './utils/rotas';
+import { LoginPage } from './pages/LoginPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { ForbiddenPage } from './pages/ForbiddenPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { MoradorDashboardPage } from './pages/morador/MoradorDashboardPage';
+import { AgendarColetaPage } from './pages/morador/AgendarColetaPage';
+import { MinhasColetasPage } from './pages/morador/MinhasColetasPage';
+import { ImpactoGamificacaoPage } from './pages/morador/ImpactoGamificacaoPage';
+import { EducacaoPontosPage } from './pages/morador/EducacaoPontosPage';
+import { CatadorDashboardPage } from './pages/catador/CatadorDashboardPage';
+import { ColetasDisponiveisPage } from './pages/catador/ColetasDisponiveisPage';
+import { HistoricoColetasPage } from './pages/catador/HistoricoColetasPage';
 
-function App() {
-  const [count, setCount] = useState(0)
+function HomeRedirect() {
+  const { estaAutenticado, usuario, carregando } = useAuth();
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+  if (carregando) {
+    return <div className="tela-carregando">Carregando...</div>;
+  }
 
-      <div className="ticks"></div>
+  if (!estaAutenticado) {
+    return <Navigate to="/login" replace />;
+  }
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+  return <Navigate to={rotaInicialPorPerfil(usuario.perfil)} replace />;
 }
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Routes>
+          <Route path="/" element={<HomeRedirect />} />
+
+          {/* Rotas públicas (redirecionam se o usuário já estiver logado) */}
+          <Route element={<PublicOnlyRoute />}>
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/cadastro" element={<RegisterPage />} />
+          </Route>
+
+          {/* Rotas protegidas exclusivas do perfil MORADOR (RF04) */}
+          <Route element={<ProtectedRoute perfisPermitidos={['MORADOR']} />}>
+            <Route element={<Layout />}>
+              <Route path="/morador" element={<MoradorDashboardPage />} />
+              <Route path="/morador/agendar" element={<AgendarColetaPage />} />
+              <Route path="/morador/coletas" element={<MinhasColetasPage />} />
+              <Route path="/morador/impacto" element={<ImpactoGamificacaoPage />} />
+              <Route path="/morador/educacao" element={<EducacaoPontosPage />} />
+            </Route>
+          </Route>
+
+          {/* Rotas protegidas exclusivas do perfil CATADOR (RF04) */}
+          <Route element={<ProtectedRoute perfisPermitidos={['CATADOR']} />}>
+            <Route element={<Layout />}>
+              <Route path="/catador" element={<CatadorDashboardPage />} />
+              <Route path="/catador/disponiveis" element={<ColetasDisponiveisPage />} />
+              <Route path="/catador/historico" element={<HistoricoColetasPage />} />
+            </Route>
+          </Route>
+
+          {/* Página de acesso negado (403) e rota não encontrada (404) */}
+          <Route path="/acesso-negado" element={<ForbiddenPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
