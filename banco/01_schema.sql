@@ -4,10 +4,11 @@
 -- ============================================================================
 
 -- 1. Usuários (Módulo 1: RF01, RF02, RF04 | Módulo 4: RF13, RF14)
+-- A unicidade de e-mail case-insensitive é garantida pelo índice único em LOWER(email) abaixo.
 CREATE TABLE IF NOT EXISTS usuarios (
     id SERIAL PRIMARY KEY,
     nome VARCHAR(120) NOT NULL,
-    email VARCHAR(150) NOT NULL UNIQUE,
+    email VARCHAR(150) NOT NULL,
     senha_hash VARCHAR(255) NOT NULL,
     perfil VARCHAR(20) NOT NULL CHECK (perfil IN ('MORADOR', 'CATADOR')),
     pontos INTEGER NOT NULL DEFAULT 0 CHECK (pontos >= 0),
@@ -31,7 +32,7 @@ CREATE TABLE IF NOT EXISTS tipos_material (
 CREATE TABLE IF NOT EXISTS coletas (
     id SERIAL PRIMARY KEY,
     morador_id INTEGER NOT NULL REFERENCES usuarios(id) ON DELETE RESTRICT,
-    catador_id INTEGER REFERENCES usuarios(id) ON DELETE SET NULL,
+    catador_id INTEGER REFERENCES usuarios(id) ON DELETE RESTRICT,
     endereco VARCHAR(255) NOT NULL,
     bairro VARCHAR(100) NOT NULL,
     data_hora_preferida TIMESTAMP NOT NULL,
@@ -42,7 +43,12 @@ CREATE TABLE IF NOT EXISTS coletas (
     aceita_em TIMESTAMP,
     concluida_em TIMESTAMP,
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+    atualizado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_coletas_status_catador CHECK (
+        (status = 'PENDENTE' AND catador_id IS NULL)
+        OR (status IN ('ACEITA', 'CONCLUIDA') AND catador_id IS NOT NULL)
+        OR (status = 'CANCELADA')
+    )
 );
 
 -- 4. Materiais de cada Coleta (N:N entre coletas e tipos_material — RF05 e RF10)
@@ -78,7 +84,8 @@ CREATE TABLE IF NOT EXISTS pontos_coleta (
     criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Índices para melhorar consultas frequentes
+-- Índices para integridade e consultas frequentes
+CREATE UNIQUE INDEX IF NOT EXISTS idx_usuarios_email_lower ON usuarios (LOWER(email));
 CREATE INDEX IF NOT EXISTS idx_usuarios_perfil ON usuarios(perfil);
 CREATE INDEX IF NOT EXISTS idx_usuarios_pontos ON usuarios(pontos DESC);
 CREATE INDEX IF NOT EXISTS idx_coletas_morador_id ON coletas(morador_id);

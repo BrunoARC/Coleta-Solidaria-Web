@@ -28,8 +28,6 @@ function autenticarJWT(req, res, next) {
     req.usuario = {
       id: payload.id,
       perfil: payload.perfil,
-      nome: payload.nome,
-      email: payload.email,
     };
 
     return next();

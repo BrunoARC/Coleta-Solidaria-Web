@@ -22,7 +22,7 @@ async function register(req, res, next) {
 
     const { nome, email, senha, perfil } = validacao.dados;
 
-    const existente = await query('SELECT id FROM usuarios WHERE email = $1', [email]);
+    const existente = await query('SELECT id FROM usuarios WHERE LOWER(email) = $1', [email]);
     if (existente.rows.length > 0) {
       return res.status(409).json({
         erro: 'Este e-mail já está cadastrado.',
@@ -68,7 +68,7 @@ async function login(req, res, next) {
     const resultado = await query(
       `SELECT id, nome, email, senha_hash, perfil, pontos, criado_em
        FROM usuarios
-       WHERE email = $1`,
+       WHERE LOWER(email) = $1`,
       [email]
     );
 
@@ -87,13 +87,11 @@ async function login(req, res, next) {
       });
     }
 
-    // Payload do JWT contendo obrigatoriamente identificador (id) e perfil (RF02)
+    // Payload mínimo do JWT contendo apenas identificador (id) e perfil (RF02)
     const token = jwt.sign(
       {
         id: usuarioDb.id,
         perfil: usuarioDb.perfil,
-        nome: usuarioDb.nome,
-        email: usuarioDb.email,
       },
       env.JWT_SECRET,
       { expiresIn: env.JWT_EXPIRES_IN }

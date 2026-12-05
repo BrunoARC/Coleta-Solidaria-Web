@@ -13,6 +13,8 @@ const moradorEmail = `morador.teste.${sufixo}@exemplo.com`;
 const catadorEmail = `catador.teste.${sufixo}@exemplo.com`;
 let moradorToken;
 let catadorToken;
+let moradorId;
+let catadorId;
 
 async function reqJson(path, { method = 'GET', body, token } = {}) {
   const headers = { 'Content-Type': 'application/json' };
@@ -41,7 +43,11 @@ before(async () => {
 });
 
 after(async () => {
-  await query('DELETE FROM usuarios WHERE email IN ($1, $2)', [moradorEmail, catadorEmail]);
+  await query('DELETE FROM coletas WHERE morador_id = $1 OR catador_id = $2', [
+    moradorId ?? -1,
+    catadorId ?? -1,
+  ]);
+  await query('DELETE FROM usuarios WHERE LOWER(email) IN ($1, $2)', [moradorEmail, catadorEmail]);
   await new Promise((resolve) => server.close(resolve));
   await pool.end();
 });
@@ -90,6 +96,7 @@ describe('RF01 — Cadastro de Usuários e Hash de Senha', () => {
     assert.equal(status, 201);
     assert.equal(data.usuario.perfil, 'MORADOR');
     assert.equal(data.usuario.senha_hash, undefined);
+    moradorId = data.usuario.id;
 
     const dbRes = await query('SELECT senha_hash FROM usuarios WHERE email = $1', [moradorEmail]);
     const hash = dbRes.rows[0].senha_hash;
@@ -110,6 +117,7 @@ describe('RF01 — Cadastro de Usuários e Hash de Senha', () => {
 
     assert.equal(status, 201);
     assert.equal(data.usuario.perfil, 'CATADOR');
+    catadorId = data.usuario.id;
   });
 
   it('Rejeita e-mail duplicado com 409', async () => {
@@ -149,6 +157,9 @@ describe('RF02 — Login e Emissão de Token JWT', () => {
     const decoded = jwt.verify(moradorToken, env.JWT_SECRET);
     assert.equal(decoded.id, data.usuario.id);
     assert.equal(decoded.perfil, 'MORADOR');
+    assert.equal(decoded.nome, undefined);
+    assert.equal(decoded.email, undefined);
+    assert.deepEqual(Object.keys(decoded).sort(), ['exp', 'iat', 'id', 'perfil']);
     assert.ok(decoded.exp > decoded.iat);
   });
 
@@ -229,5 +240,64 @@ describe('RF03 e RF04 — Logout e Proteção de Rotas por Autenticação e Perf
       token: moradorToken,
     });
     assert.equal(status, 200);
+  });
+});
+
+describe('Integridade no Banco de Dados (constraints e índices)', () => {
+  it('Banco garante unicidade de e-mail case-insensitive mesmo inserindo direto no SQL', async () => {
+    await assert.rejects(
+      () =>
+        query(
+          `INSERT INTO usuarios (nome, email, senha_hash, perfil)
+           VALUES ($1, $2, $3, $4)`,
+          ['Duplicado Case', moradorEmail.toUpperCase(), '$2b$10$hashfake', 'MORADOR']
+        ),
+      (err) => err.code === '23505'
+    );
+  });
+
+  it('CHECK impede coleta ACEITA ou CONCLUIDA sem catador_id', async () => {
+    await assert.rejects(
+      () =>
+        query(
+          `INSERT INTO coletas (morador_id, catador_id, endereco, bairro, data_hora_preferida, status)
+           VALUES ($1, NULL, 'Rua A, 100', 'Benfica', NOW(), 'ACEITA')`,
+          [moradorId]
+        ),
+      (err) => err.code === '23514'
+    );
+
+    await assert.rejects(
+      () =>
+        query(
+          `INSERT INTO coletas (morador_id, catador_id, endereco, bairro, data_hora_preferida, status)
+           VALUES ($1, NULL, 'Rua A, 100', 'Benfica', NOW(), 'CONCLUIDA')`,
+          [moradorId]
+        ),
+      (err) => err.code === '23514'
+    );
+
+    await assert.rejects(
+      () =>
+        query(
+          `INSERT INTO coletas (morador_id, catador_id, endereco, bairro, data_hora_preferida, status)
+           VALUES ($1, $2, 'Rua A, 100', 'Benfica', NOW(), 'PENDENTE')`,
+          [moradorId, catadorId]
+        ),
+      (err) => err.code === '23514'
+    );
+  });
+
+  it('ON DELETE RESTRICT em catador_id impede apagar catador com coletas registradas (RF11)', async () => {
+    await query(
+      `INSERT INTO coletas (morador_id, catador_id, endereco, bairro, data_hora_preferida, status)
+       VALUES ($1, $2, 'Rua B, 200', 'Aldeota', NOW(), 'ACEITA')`,
+      [moradorId, catadorId]
+    );
+
+    await assert.rejects(
+      () => query('DELETE FROM usuarios WHERE id = $1', [catadorId]),
+      (err) => err.code === '23503'
+    );
   });
 });
