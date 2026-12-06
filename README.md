@@ -88,6 +88,13 @@ npm run dev
 
 A API ficará disponível em `http://localhost:3001` (verifique a saúde em `GET http://localhost:3001/api/health`).
 
+Os testes de integração (`backend/test/`) usam o banco configurado no `.env`. O PostgreSQL precisa estar no ar. Eles criam e apagam os próprios dados de teste:
+
+```bash
+cd backend
+npm test
+```
+
 ### 3. Frontend (React + Vite)
 
 Em outro terminal:
@@ -112,6 +119,20 @@ A aplicação Web ficará disponível em `http://localhost:5173`.
 | `POST` | `/api/auth/logout` | JWT | **RF03** — Confirma logout stateless (`200`) |
 | `GET` | `/api/auth/me` | JWT | **RF04** — Retorna dados atualizados do usuário autenticado (`200`) |
 
+### Gestão de Coletas — Catador (Módulo 3 — Implementado)
+
+Todas exigem JWT com perfil `CATADOR` (`401` sem token, `403` para outro perfil).
+
+| Método | Rota | Requisito | Descrição |
+| --- | --- | --- | --- |
+| `GET` | `/api/coletas/disponiveis?bairro=` | RF08 | Coletas `PENDENTE` com materiais e nome do morador. O filtro `bairro` é opcional e ignora maiúsculas/minúsculas. Também devolve `bairrosDisponiveis` (bairro e quantidade) para montar o filtro |
+| `PATCH` | `/api/coletas/:id/aceitar` | RF09 | Aceita uma coleta `PENDENTE` (`200`). Retorna `404` se a coleta não existir e `409` se já foi aceita, concluída ou cancelada. O aceite é atômico: em aceites simultâneos só um catador consegue |
+| `GET` | `/api/coletas/em-andamento` | RF10 (apoio) | Coletas `ACEITA` pelo catador logado, aguardando conclusão |
+| `PATCH` | `/api/coletas/:id/concluir` | RF10 / RF13 | Corpo: `{ "materiais": [{ "tipo_material_id": 1, "peso_kg": 2.5 }] }`. É obrigatório informar o peso (0 a 1000 kg) de **todos** os materiais declarados na coleta, e o total precisa ser maior que zero. Numa única transação: grava os pesos, marca a coleta como `CONCLUIDA` e credita os pontos ao morador (`usuarios.pontos` + `historico_pontos`). Retorna `403` se a coleta não for do catador e `409` se não estiver `ACEITA` |
+| `GET` | `/api/coletas/historico` | RF11 | Coletas concluídas pelo catador (com peso por material e `total_kg`) e `resumo` (`totalColetas`, `totalKg`, `porMaterial`) |
+
+> **Pontuação (RF13):** a regra fica em `backend/src/services/pontuacaoService.js` (hoje são **10 pontos por kg**, com arredondamento). Ela pertence ao Módulo 4 e pode ser ajustada ali sem mexer no Módulo 3.
+
 ### Rotas Template dos Demais Módulos (Protegidas por RF04 — Retornam `501` até implementação)
 
 | Método | Rota | Perfil Permitido | Requisito |
@@ -119,10 +140,6 @@ A aplicação Web ficará disponível em `http://localhost:5173`.
 | `POST` | `/api/coletas` | `MORADOR` | RF05 |
 | `GET` | `/api/coletas/minhas` | `MORADOR` | RF06 |
 | `PATCH` | `/api/coletas/:id/cancelar` | `MORADOR` | RF07 |
-| `GET` | `/api/coletas/disponiveis` | `CATADOR` | RF08 |
-| `PATCH` | `/api/coletas/:id/aceitar` | `CATADOR` | RF09 |
-| `PATCH` | `/api/coletas/:id/concluir` | `CATADOR` | RF10 |
-| `GET` | `/api/coletas/historico` | `CATADOR` | RF11 |
 | `GET` | `/api/impacto/meu` | `MORADOR` | RF12 / RF13 |
 | `GET` | `/api/impacto/ranking` | `MORADOR` | RF14 |
 | `GET` | `/api/educacao/guia` | `MORADOR`, `CATADOR` | RF15 |
@@ -135,6 +152,6 @@ A aplicação Web ficará disponível em `http://localhost:5173`.
 | --- | --- | --- | --- |
 | **Integrante 1 (Alzir Lima)** | Autenticação, Perfis e Banco de Dados | RF01, RF02, RF03, RF04, RNF03–RNF06 | **Implementado:** `banco/`, `backend/src/middlewares/authMiddleware.js`, `backend/src/controllers/authController.js`, `backend/src/routes/authRoutes.js`, `frontend/src/contexts/AuthContext.jsx`, `frontend/src/components/ProtectedRoute.jsx`, `LoginPage.jsx`, `RegisterPage.jsx`, `Layout.jsx` |
 | **Integrante 2** | Agendamento de Coleta (Morador) | RF05, RF06, RF07 | **Template pronto:** `backend/src/controllers/coletasController.js` (funções de morador) e `frontend/src/pages/morador/AgendarColetaPage.jsx`, `MinhasColetasPage.jsx` |
-| **Integrante 3** | Gestão de Coletas (Catador) | RF08, RF09, RF10, RF11 | **Template pronto:** `backend/src/controllers/coletasController.js` (funções de catador) e `frontend/src/pages/catador/ColetasDisponiveisPage.jsx`, `HistoricoColetasPage.jsx` |
+| **Integrante 3** | Gestão de Coletas (Catador) | RF08, RF09, RF10, RF11 | **Implementado:** `backend/src/controllers/coletasController.js` (funções de catador), `backend/src/validators/coletasCatadorValidator.js`, `backend/src/services/pontuacaoService.js`, `backend/test/coletasCatador.test.js`, `frontend/src/services/coletasCatadorService.js` e `frontend/src/pages/catador/` (`ColetasDisponiveisPage.jsx`, `HistoricoColetasPage.jsx`, `ConcluirColetaForm.jsx`, `ColetaInfo.jsx`) |
 | **Integrante 4** | Impacto Ambiental e Gamificação | RF12, RF13, RF14 | **Template pronto:** `backend/src/controllers/impactoController.js` e `frontend/src/pages/morador/ImpactoGamificacaoPage.jsx` |
 | **Integrante 5** | Informações, Educação e IA | RF15, RF16, RF17 | **Template pronto:** `backend/src/controllers/educacaoController.js` e `frontend/src/pages/morador/EducacaoPontosPage.jsx` |

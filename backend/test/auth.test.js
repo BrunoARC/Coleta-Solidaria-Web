@@ -219,19 +219,17 @@ describe('RF03 e RF04 — Logout e Proteção de Rotas por Autenticação e Perf
     assert.equal(status, 403);
   });
 
-  it('Permite acesso ao perfil correto nas rotas template (retornando 501 em vez de 401/403)', async () => {
+  it('Permite acesso ao perfil correto nas rotas protegidas (sem 401/403)', async () => {
     const resMorador = await reqJson('/coletas', {
       method: 'POST',
       token: moradorToken,
       body: {},
     });
-    assert.equal(resMorador.status, 501);
+    assert.ok(![401, 403].includes(resMorador.status));
 
-    const resCatador = await reqJson('/coletas/1/aceitar', {
-      method: 'PATCH',
-      token: catadorToken,
-    });
-    assert.equal(resCatador.status, 501);
+    // Rota de leitura do Módulo 3 (já implementada): não altera dados
+    const resCatador = await reqJson('/coletas/disponiveis', { token: catadorToken });
+    assert.equal(resCatador.status, 200);
   });
 
   it('RF03 — POST /api/auth/logout retorna 200 com token válido', async () => {

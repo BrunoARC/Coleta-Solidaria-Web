@@ -15,6 +15,7 @@ router.patch('/:id/cancelar', autorizarPerfil('MORADOR'), coletasController.canc
 // ---- Rotas exclusivas de CATADOR (Integrante 3: RF08, RF09, RF10, RF11) ----
 router.get('/disponiveis', autorizarPerfil('CATADOR'), coletasController.listarColetasDisponiveis);
 router.patch('/:id/aceitar', autorizarPerfil('CATADOR'), coletasController.aceitarColeta);
+router.get('/em-andamento', autorizarPerfil('CATADOR'), coletasController.listarColetasEmAndamento);
 router.patch('/:id/concluir', autorizarPerfil('CATADOR'), coletasController.concluirColeta);
 router.get('/historico', autorizarPerfil('CATADOR'), coletasController.listarHistoricoCatador);
 

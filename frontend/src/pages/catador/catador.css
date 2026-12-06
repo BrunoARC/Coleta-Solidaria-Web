@@ -1,0 +1,215 @@
+/* Módulo 3 — Gestão de Coletas (Catador) */
+
+.secao {
+  margin-top: 2rem;
+}
+
+.secao > h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.75rem;
+}
+
+.barra-filtro {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.barra-filtro .form-grupo {
+  flex: 1 1 240px;
+  margin-bottom: 0;
+}
+
+.contagem {
+  margin: 0 0 0.75rem;
+  font-size: 0.92rem;
+}
+
+.lista-coletas {
+  display: grid;
+  gap: 1rem;
+}
+
+.coleta-card {
+  margin-bottom: 0;
+}
+
+.estado-vazio {
+  text-align: center;
+}
+
+.estado-vazio p {
+  margin-top: 0;
+}
+
+/* Dados da coleta */
+.coleta-cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.coleta-data {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.coleta-bairro {
+  background-color: var(--cor-sucesso-fundo);
+  color: var(--cor-primaria-hover);
+  border-radius: 999px;
+  padding: 0.15rem 0.65rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.coleta-endereco {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+}
+
+.coleta-morador {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+}
+
+.coleta-observacoes {
+  margin: 0.5rem 0 0;
+  font-size: 0.92rem;
+}
+
+.lista-materiais {
+  list-style: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chip-material {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--cor-borda);
+  border-radius: 999px;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.85rem;
+}
+
+.chip-cor {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  flex-shrink: 0;
+}
+
+.chip-peso {
+  margin-left: 0.4rem;
+  font-weight: 600;
+}
+
+.coleta-acoes {
+  margin-top: 1rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Conclusão (RF10) */
+.form-concluir {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.form-concluir h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.form-concluir > p {
+  margin: 0.15rem 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.grid-pesos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0 0.75rem;
+}
+
+.grid-pesos label {
+  display: flex;
+  align-items: center;
+}
+
+.rodape-concluir {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Histórico (RF11) */
+.resumo-totais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+}
+
+.resumo-totais > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.resumo-valor {
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  margin-top: 1.25rem;
+}
+
+.tabela caption {
+  text-align: left;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+.tabela th,
+.tabela td {
+  text-align: left;
+  padding: 0.5rem 0.5rem;
+  border-bottom: 1px solid var(--cor-borda);
+  vertical-align: top;
+}
+
+.tabela th {
+  color: var(--cor-texto-secundario);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.tabela .numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tabela-rolagem {
+  overflow-x: auto;
+}
+
+.tabela-rolagem .tabela {
+  margin-top: 0;
+}

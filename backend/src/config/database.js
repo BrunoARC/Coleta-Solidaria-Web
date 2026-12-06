@@ -22,4 +22,23 @@ async function testarConexao() {
   return result.rows[0].agora;
 }
 
-module.exports = { pool, query, testarConexao };
+/**
+ * Executa `callback(client)` dentro de uma transação (BEGIN/COMMIT).
+ * Em caso de erro faz ROLLBACK e repassa a exceção. O client é sempre liberado.
+ */
+async function transacao(callback) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const resultado = await callback(client);
+    await client.query('COMMIT');
+    return resultado;
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+module.exports = { pool, query, testarConexao, transacao };
